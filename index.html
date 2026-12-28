@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Tallest Thing</title>
+<meta name="claude:search" content="The Tallest Thing is a one-thumb arcade game in which you are a thunderstorm guarding a small town. Hold to gather, move while you hold, and let go to strike: lightning takes the tallest thing within reach, whoever it belongs to. Wait until the iron walkers stretch above the chapel, leave the kite alone, and bring down Old Iron. For phone or computer, about three and a half minutes a game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d2426">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Six+Caps&display=swap">
+<style>
+  :root { --ink:#081718; --bone:#fdf3c8; --sun:#ffd84a; --pink:#ff5d73; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; background:#0d2426; touch-action:none; user-select:none; -webkit-user-select:none; overscroll-behavior:none; }
+  body { font-family:Anton,Impact,'Arial Narrow Bold','Arial Black',sans-serif; color:var(--bone); cursor:pointer; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #hud { position:fixed; inset:0; pointer-events:none; }
+  .ink { text-shadow:0 0 10px rgba(8,23,24,.75), 0 2px 0 rgba(8,23,24,.9); }
+  #top { position:absolute; left:max(16px,env(safe-area-inset-left)); right:max(16px,env(safe-area-inset-right)); top:calc(12px + env(safe-area-inset-top)); display:flex; justify-content:space-between; align-items:flex-start; opacity:0; transition:opacity .4s; }
+  #top.on { opacity:1; }
+  #lights { display:flex; gap:7px; } #lights i { display:block; width:17px; height:24px; border-radius:9px 9px 2px 2px; background:var(--sun); border:3px solid var(--ink); box-shadow:0 0 12px rgba(255,216,74,.7); transition:background .4s, box-shadow .4s; } #lights i.off { background:#17383a; box-shadow:none; }
+  #score { font-size:30px; line-height:1; font-variant-numeric:tabular-nums; } #streak { font-size:18px; line-height:1; margin-top:6px; text-align:right; color:var(--sun); }
+  #banner { position:absolute; left:16px; right:16px; top:15%; text-align:center; opacity:0; }
+  #banner b { display:block; font:400 min(24vw,120px)/.95 'Six Caps',Anton,Impact,sans-serif; letter-spacing:.02em; } #banner span { display:block; margin-top:10px; font-size:min(5.300vw,25px); line-height:1.25; }
+  #banner.go { animation:banner 3.600s both; }
+  @keyframes banner { 0%{opacity:0;transform:scaleY(.2)} 6%{opacity:1;transform:scaleY(1.15)} 10%{transform:none} 88%{opacity:1} 100%{opacity:0} }
+  .word { position:absolute; left:0; top:0; white-space:nowrap; font-size:21px; opacity:0; will-change:transform,opacity; }
+  #hint { position:absolute; left:20px; right:20px; bottom:calc(5% + env(safe-area-inset-bottom)); text-align:center; font-size:min(5.200vw,24px); line-height:1.25; opacity:0; transition:opacity .4s; } #hint.on { opacity:1; }
+  #sound { position:absolute; right:max(6px,env(safe-area-inset-right)); bottom:calc(4px + env(safe-area-inset-bottom)); width:44px; height:44px; padding:10px; background:none; border:0; pointer-events:auto; cursor:pointer; opacity:.85; }
+  #sound path { fill:none; stroke:var(--bone); stroke-width:2.600; stroke-linecap:round; stroke-linejoin:round; } #sound .body { fill:var(--bone); } #sound.off .wave { display:none; } #sound:not(.off) .cross { display:none; }
+  #card { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; text-align:center; padding:calc(5vh + env(safe-area-inset-top)) 18px calc(5vh + env(safe-area-inset-bottom)); opacity:0; transition:opacity .4s; } #card.on { opacity:1; }
+  #logo { width:min(88vw,600px,74vh); overflow:visible; display:none; } .title #logo { display:block; }
+  #head { font:400 min(34vw,190px,30vh)/.92 'Six Caps',Anton,Impact,sans-serif; letter-spacing:.015em; } .title #head { display:none; }
+  #sub { margin-top:14px; font-size:min(5.200vw,25px); line-height:1.35; max-width:19em; white-space:pre-line; }
+  #go { margin-top:auto; padding:11px 26px 12px; font-size:22px; color:var(--ink); background:var(--sun); border-radius:3px; animation:glow 1.200s infinite alternate ease-in-out; }
+  @keyframes glow { to { box-shadow:0 0 34px rgba(255,216,74,.75) } }
+  #card.win { color:#14383a; } #card.win .ink { text-shadow:none; }
+  @media (min-aspect-ratio:1/1) { #card.title, #card.win { align-items:flex-start; text-align:left; padding-left:max(5vw,24px); } #logo { width:min(44vw,560px,78vh); } #hint { bottom:7px; font-size:21px; } #banner { top:12%; } #card.win #head, #card.lose #head { font-size:min(150px,26vh); } #go { font-size:21px; } }
+  @media (prefers-reduced-motion:reduce) { #go { animation:none } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="hud">
+  <div id="top"><div id="lights" role="img" aria-label="Lights left in the town"><i></i><i></i><i></i><i></i><i></i></div><div class="ink"><div id="score">0</div><div id="streak"></div></div></div>
+  <div id="banner" class="ink"><b></b><span></span></div>
+  <div id="hint" class="ink"></div>
+  <div id="card"><svg id="logo" viewBox="0 -36 600 404" role="img" aria-label="The Tallest Thing"></svg><h1 id="head" class="ink"></h1><p id="sub" class="ink"></p><div id="go"></div></div>
+  <button id="sound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path class="body" d="M3 9.500h4L12 5v14l-5-4.500H3z"/><path class="wave" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
